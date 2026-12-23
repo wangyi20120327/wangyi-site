@@ -58,37 +58,23 @@ PATCHES = {
         ('class:"TheNavigation-cursorLabel AppSmallText-1 --ttu --dark"},"soon",-1',
          'class:"TheNavigation-cursorLabel AppSmallText-1 --ttu --dark"},"查看",-1',
          "导航悬停光标标签"),
-        ('d=xe(()=>n.video?.muxVideo?.asset?.playbackId?`',
-         'd=xe(()=>n.posterImage?.url||(n.video?.muxVideo?.asset?.playbackId?`',
-         "视频封面优先 posterImage（开括号）"),
-        ('thumbnail.jpg?time=0`:"")', 'thumbnail.jpg?time=0`:"") )',
-         "视频封面优先 posterImage（闭括号）"),
-    ],
-    "C73z-ODR.js": [
+        # 必须整条替换：拆成「开括号 / 闭括号」两条时，闭括号那条的 new 包含 old，
+        # 重跑时 old 判定失效 → 每跑一次就多叠一层 ")"，把 chunk 改坏。
+        ('d=xe(()=>n.video?.muxVideo?.asset?.playbackId?`/image.mux.com/${n.video?.muxVideo?.asset?.playbackId}/thumbnail.jpg?time=0`:"")',
+         'd=xe(()=>n.posterImage?.url||(n.video?.muxVideo?.asset?.playbackId?`/image.mux.com/${n.video?.muxVideo?.asset?.playbackId}/thumbnail.jpg?time=0`:"") )',
+         "视频封面优先 posterImage（整条替换）"),
         ('" Akaru© "+Jn(ue(o))', '" 王祎© "+Jn(ue(o))', "版权文案硬编码"),
-        # 🔴 客户端路由跳转必须能取到目标页的 _payload.json。
-        # Nuxt 的 m2() 只在「应用清单的 prerendered 列表里有这个路径」时才加载 payload，
-        # 而清单里还是原站的法语路由（/projets/...），没有 /apps/narvyn/、/about/。
-        # 结果：站内点击跳转 → 不取 payload → 回退去请求 Sanity（外网）→ 页面空白。
-        # 改成总是加载：payload 文件我们每个页面都生成了。
-        ('async function m2(t=wo().path){const e=Ph({path:t}),n=kE(e);return n!==void 0?n:e.payload?!0:await AE(t)}',
-         'async function m2(t=wo().path){return!0}',
-         "客户端路由总是加载目标页 payload"),
-        # 🔴 站内链接一律走浏览器默认跳转（整页加载）。
-        # kD() 是 Vue Router 的点击守卫：它 preventDefault 后交给客户端路由，
-        # 而这套静态镜像的客户端路由取不到目标页 payload（m2 补丁后仍不生效），
-        # 结果站内点击跳转后页面空白。返回 false = 不拦截、不 push，浏览器按 href 跳转。
-        ('function kD(t){if(!(t.metaKey||t.altKey||t.ctrlKey||t.shiftKey)',
-         'function kD(t){return!1;if(!(t.metaKey||t.altKey||t.ctrlKey||t.shiftKey)',
-         "路由点击守卫不拦截（站内链接整页跳转）"),
-        # 🔴 真正生效的补丁：NuxtLink 的 onClick 直接调 navigate -> 路由 push，
-        # 客户端路由取不到目标页 payload（m2 补丁后仍不请求），页面空白。
-        # 改成点击时直接整页跳转；target=_blank 的外链保持原行为。
-        ('async navigate(m){await Qg(g.value,{replace:o.replace,external:h.value||l.value})}',
-         'async navigate(m){if(m&&m.currentTarget&&/_blank/.test(m.currentTarget.getAttribute("target")||""))return;'
-         'if(m&&m.preventDefault)m.preventDefault();'
-         'window.location.href=typeof g.value=="string"?g.value:s.resolve(g.value).href}',
-         "NuxtLink 点击改整页跳转"),
+        # 已移除的补丁（2026-xx 修复）：
+        # 原先有 3 条补丁把站内跳转改成整页刷新（isPrerendered 永远为真、
+        # 点击守卫不拦截、NuxtLink 直接 window.location.href），理由是
+        # 「客户端路由取不到目标页 _payload.json」。
+        # 真实原因：_nuxt/builds/meta/*.json 里的 prerendered 清单还是原站的
+        # 法语路由（/projets/...、/agence-web-lyon），里面没有本站的
+        # /apps/narvyn、/apps/shice、/about，于是 Nuxt 认为这些路由不是预渲染的，
+        # 不去取 _payload.json，客户端路由就空白。
+        # 现在清单已改成真实路由（见 tools/patch_build_meta.py），
+        # payload 文件也都在，客户端路由可以正常工作，
+        # 所以这 3 条补丁全部回退，恢复 Vue Router 的正常点击处理。
     ],
     # 作品页 hero 按钮的可见文案原本取全局 locales.seeProject（"查看项目"），
     # App 页要显示「下载 v3.5」/「GitHub」，改成优先取 link.title。
@@ -99,6 +85,14 @@ PATCHES = {
     ],
     "Dm_wwX2o.js": [
         ('html:"/ 2024"', 'html:"/ 2026"', "关于我年份第二项"),
+        # 项目列表卡片图框比例：原模板桌面端把 mockup-height 取成 445，
+        # 图框比例变成 480/445=1.079，和容器 aspect-ratio 1280/720=1.778 不符，
+        # 图片被放大裁切，只剩中心一小块，两侧留出大片素材自身的平色底
+        # （表现为用户说的「大黑边框」）。改回 270 = 480/270=1.778，
+        # 与容器比例、与 SSR HTML 内联值三者一致，零裁切、无 hydration 不一致。
+        ('"mockup-width":480,"mockup-height":P(x)?445:270,sizes:"xs:100vw sm:50vw md:0vw lg:50vw xl:50vw"',
+         '"mockup-width":480,"mockup-height":270,sizes:"xs:100vw sm:50vw md:0vw lg:50vw xl:50vw"',
+         "项目列表图框比例 445->270（对齐容器 1280/720）"),
         # 精选项目入场/滚动动画写死了「至少 3 张卡片」（o.value.length<3 就 return）。
         # 我们只有 2 个 App，时间线不创建 → 入场动画不播，背景被停在 x:50vw（720px），
         # 首屏右侧整块空白。改成按实际卡片数工作，缺的第 3 张用离屏空元素占位
@@ -110,8 +104,9 @@ PATCHES = {
         # 奖项区块已从内容层删除（别人的奖项 + 商标 GLB）。
         # HomeSticky 的 step3 原本无条件渲染 HomeAwardsHero，awards 为空时会崩，
         # 这里加条件渲染 + 给时间线里的引用加空值保护（保留的动画逻辑不动）。
-        ('y(M,E(d.awards,{ref_key:"refStep3Awards",ref:c}),null,16)',
-         'd.awards?y(M,E(d.awards,{ref_key:"refStep3Awards",ref:c}),null,16):z("",!0)',
+        # old 带前导方括号：否则 old 是 new 的子串，重跑会不停叠加 d.awards? 前缀。
+        ('[y(M,E(d.awards,{ref_key:"refStep3Awards",ref:c}),null,16)',
+         '[d.awards?y(M,E(d.awards,{ref_key:"refStep3Awards",ref:c}),null,16):z("",!0)',
          "奖项区块条件渲染"),
         ('c.value.onProgress({value:b.value<.999?b.value:.999})',
          'c.value?.onProgress?.({value:b.value<.999?b.value:.999})',
@@ -137,6 +132,12 @@ def main():
         src = open(path, encoding="utf-8").read()
         changed = False
         for old, new, label in items:
+            if old in new:
+                # 危险：new 包含 old 时，"old not in src" 永远为假，
+                # 重跑会把补丁重复叠加进 chunk。宁可跳过，也绝不改坏产物。
+                print(f"  [不安全·跳过] {fname}: {label} -> old 是 new 的子串")
+                total_miss += 1
+                continue
             if new in src and old not in src:
                 print(f"  [已打过] {fname}: {label}")
                 total_skip += 1

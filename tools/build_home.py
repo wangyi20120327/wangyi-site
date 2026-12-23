@@ -36,25 +36,26 @@ FEATURED = [
          img="shice-cover", w=1920, h=1080, alt="拾册应用界面"),
 ]
 
-SIMPLE = [
+SIMPLE = [   # 图用 1920x1080 的卡片图（tools/make_home_cards.py），
+               # 与卡片图框 1280/720 同比例，不再被裁掉一半宽度
     dict(title="瀑布流浏览", baseline="首页秒开，资源一眼看完", category="Narvyn",
          color="#2458D8", date="01", slug="narvyn",
-         img="narvynfeat1", w=1200, h=573, alt="Narvyn 首页"),
+         img="narvyncard1", w=1920, h=1080, alt="Narvyn 首页"),
     dict(title="分段多连接下载", baseline="断点续传，失败了接着下", category="Narvyn",
          color="#2458D8", date="02", slug="narvyn",
-         img="narvynfeat2", w=1200, h=573, alt="Narvyn 下载中心"),
+         img="narvyncard2", w=1920, h=1080, alt="Narvyn 下载中心"),
     dict(title="内置 Windows 模拟器", baseline="手机上直接跑 PC 程序", category="Narvyn",
          color="#2458D8", date="03", slug="narvyn",
-         img="narvynfeat3", w=1200, h=573, alt="Narvyn 模拟器"),
+         img="narvyncard3", w=1920, h=1080, alt="Narvyn 模拟器"),
     dict(title="五维组合筛选", baseline="学段、年级、学科、出版社联动", category="拾册",
          color="#2458D8", date="04", slug="shice",
-         img="shicefeat1", w=1200, h=573, alt="拾册 筛选"),
+         img="shicecard1", w=1920, h=1080, alt="拾册 筛选"),
     dict(title="详情页实时预览", baseline="下之前先看清每一页", category="拾册",
          color="#2458D8", date="05", slug="shice",
-         img="shicefeat2", w=1200, h=573, alt="拾册 详情"),
+         img="shicecard2", w=1920, h=1080, alt="拾册 详情"),
     dict(title="自动合并 PDF", baseline="下完直接存进系统下载目录", category="拾册",
          color="#2458D8", date="06", slug="shice",
-         img="shicefeat3", w=1200, h=573, alt="拾册 下载"),
+         img="shicecard3", w=1920, h=1080, alt="拾册 下载"),
 ]
 
 DESC_TITLE = "怎么做的"
@@ -1040,6 +1041,11 @@ def build_html(img_map, orig):
         for key in ("title", "baseline", "category", "date"):
             h, _ = sub_text_all(h, o[key], spec[key], span)
         h, _ = sub_in(h, span, f'href="/projets/{o["slug"]}/"', f'href="/apps/{spec["slug"]}/"', count=-1)
+        # 图片按 spec 定稿：HTML 这边是按原站图片 hash 映射的，
+        # 原站同一个 hash 被两个槽位共用时会和 payload 里的 spec 不一致
+        # （第 6 张卡片原本 SSR 写的是 shice-cover，payload 里是 shicefeat3）。
+        h, _ = sub_re_in(h, span, r"(production/)[A-Za-z0-9_.-]*?\.webp",
+                         r"\g<1>" + f"{spec['img']}-{spec['w']}x{spec['h']}.webp")
 
     # ---- simple（只匹配真实 item）
     h, removed, total = keep_n(h, "HomeProjectItem HomeProjects-item", len(SIMPLE))
@@ -1052,6 +1058,8 @@ def build_html(img_map, orig):
         for key in ("title", "category", "date"):
             h, _ = sub_text_all(h, o[key], spec[key], span)
         h, _ = sub_in(h, span, f'href="/projets/{o["slug"]}/"', f'href="/apps/{spec["slug"]}/"', count=-1)
+        h, _ = sub_re_in(h, span, r"(production/)[A-Za-z0-9_.-]*?\.webp",
+                         r"\g<1>" + f"{spec['img']}-{spec['w']}x{spec['h']}.webp")
 
     # ---- expertises
     h, removed, total = keep_n(h, "HomeExpertisesItem", len(EXPERTISES))

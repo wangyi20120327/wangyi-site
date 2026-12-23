@@ -42,21 +42,6 @@ def vb_of(idx):
     return f"0 0 {w} {VB_H}", w
 XMLNS = 'xmlns="http://www.w3.org/2000/svg"'
 
-# 站内链接强制整页跳转：这套静态镜像的客户端路由取不到目标页 _payload.json
-# （Nuxt 只对应用清单里标记为预渲染的路由加载 payload，而清单里还是原站的法语路由），
-# 导致站内点击跳转后页面空白。整页跳转每次都从服务器拿完整页面，最稳。
-FULLPAGE_JS = (
-    "<script>"
-    "document.addEventListener('click',function(e){"
-    "var a=e.target.closest&&e.target.closest('a[href]');"
-    "if(!a)return;"
-    "var h=a.getAttribute('href');"
-    "if(!h||h.charAt(0)!=='/'||a.getAttribute('target')==='_blank')return;"
-    "if(a.hasAttribute('download'))return;"
-    "e.preventDefault();e.stopPropagation();window.location.href=h;"
-    "},true);"
-    "</script>"
-)
 
 HIDE_CSS = ""   # 5 个 svg 全部要用（品牌字 WANGYI），不再隐藏第 3-5 个
 
