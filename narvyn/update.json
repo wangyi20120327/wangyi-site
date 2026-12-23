@@ -1,0 +1,15 @@
+{
+  "versionName": "1.5.1",
+  "versionCode": 7,
+  "title": "V1.5.1",
+  "forceUpdate": true,
+  "url": "https://eir.loc.cc/downloads/narvyn-v1.5.1.apk",
+  "urlBackup": "https://wangyi-site.pages.dev/downloads/narvyn-v1.5.1.apk",
+  "apkSize": 18706400,
+  "sha1": "5454eddf221ff86d6854f6a5092a00f6d6854708",
+  "notes": [
+    "浏览器里下载的东西现在单独使用更高的连接数（默认 12 路），同一链接下载更快；可在「下载器设置 → 浏览器下载线程数」里调整",
+    "普通下载的「下载线程数」保持不变，两套互不影响",
+    "其余为稳定性修补"
+  ]
+}
