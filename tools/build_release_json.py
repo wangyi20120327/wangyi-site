@@ -15,16 +15,25 @@
 这四个文件**不是手写的**：本脚本拉底稿 → 改下载地址 / 图片直链 → 按排除清单剔除指定公告 → 落盘，
 以后发版时改脚本顶部的版本常量再跑一次即可（幂等，可重复执行）。
 
-来源（底稿，两个旧官网）
-------------------------
+来源（底稿）
+------------
+默认来源 = **仓内底稿目录 tools/release-source/**（随仓入库，说明见该目录的 README.md）：
+    narvyn-update.json / narvyn-announcements.json
+    shice-update.json / shice-announcements.json
+
+★ 2026-12-23 起改用仓内底稿的原因：老站 narvyn.pages.dev 还在线，但停在 **1.5.1 / versionCode 7**；
+  聚合站要托管的 Narvyn 已经是 **1.6.1 / versionCode 9**，老站拿不到这份清单。
+  底稿随仓入库 ⇒ 脚本默认离线可跑、--check 不依赖外网，老站下线也不影响重跑。
+
+联网拉老站底稿（老站发新公告时用）：
     Narvyn 更新清单   https://narvyn.pages.dev/update.json
     Narvyn 公告清单   https://narvyn.pages.dev/announcements.json
     拾册更新清单      https://pageants.pages.dev/update.json
     拾册公告清单      https://pageants.pages.dev/announcements.json
 
-离线重生成（底稿站下线后用）：把上面四个文件下载到同一个目录并改名为
-    narvyn-update.json / narvyn-announcements.json / shice-update.json / shice-announcements.json
-然后
+    python tools/build_release_json.py --online        # 忽略仓内底稿，直接联网拉
+
+指定别的底稿目录（临时替换用）：
     python tools/build_release_json.py --source-dir <该目录>
 
 改写规则（只改这些，别的照抄底稿）
@@ -39,6 +48,8 @@
    （app/.../update/UpdateConfig.kt 的 DEFAULT_MANIFEST_URLS），不写进这个 JSON。
 4. 版本号**照抄底稿**，脚本不擅自递增：底稿与脚本顶部的版本常量不一致时直接报错，
    发版时先改常量再跑。
+   （2026-12-23 起底稿 = 仓内 tools/release-source/，其中 narvyn-update.json 已是 1.6.1 / v9
+   的发布清单。--online 模式下老站若还停在旧版，会按这条规则报错，不会写出版本不符的清单。）
 5. 公告条目**除「排除清单」外一条不删不改**，只做「指向老站的下载链接 / 图片直链 → 聚合站」的改写。
    - 下载链接：底稿的公告正文里没有指向老站的下载链接（清单里的 APK 链接见规则 1/2/3）。
    - 图片直链：底稿的 images 指向 narvyn.pages.dev/assets/img/*.webp。这三张图
@@ -77,9 +88,10 @@
 
 用法
 ----
-    python tools/build_release_json.py                # 联网拉底稿并生成
+    python tools/build_release_json.py                # 用仓内底稿 tools/release-source/ 生成
     python tools/build_release_json.py --check        # 只校验现网文件是否一致，不写盘
-    python tools/build_release_json.py --source-dir D # 离线生成
+    python tools/build_release_json.py --online       # 改从老站实时拉底稿
+    python tools/build_release_json.py --source-dir D # 指定别的底稿目录
 """
 import argparse
 import hashlib
@@ -95,10 +107,13 @@ sys.stdout.reconfigure(encoding="utf-8")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOWNLOADS = os.path.join(ROOT, "downloads")
 
+# --- 底稿来源：默认仓内 tools/release-source/（随仓入库，离线可复现；见该目录 README.md）---
+RELEASE_SOURCE_DIR = os.path.join(ROOT, "tools", "release-source")
+
 # --- 版本与产物常量：发版时改这里，然后重跑本脚本 ---
-NARVYN_VERSION_NAME = "1.5.1"
-NARVYN_VERSION_CODE = 7
-NARVYN_APK = "narvyn-v1.5.1.apk"
+NARVYN_VERSION_NAME = "1.6.1"
+NARVYN_VERSION_CODE = 9
+NARVYN_APK = "narvyn-v1.6.1.apk"
 
 SHICE_VERSION_NAME = "3.5"
 SHICE_VERSION_CODE = 14
@@ -216,7 +231,9 @@ def expect_version(label, manifest, name_key, code_key, want_name, want_code):
         raise SystemExit(
             "[错误] " + label + " 底稿版本与脚本常量不一致：底稿 " + got_name + "(" + str(got_code) + ")"
             "，常量 " + want_name + "(" + str(want_code) + ")。"
-            "\n       发版时先改脚本顶部常量，再重新生成。")
+            "\n       发版时先改脚本顶部常量，再重新生成。"
+            "\n       底稿可能停在旧版：默认读仓内 tools/release-source/，"
+            "\n       --online 读的是老站实时底稿（老站可能还没发这一版）。")
     print("  [版本] " + label + " " + got_name + " (versionCode " + str(got_code) + ")")
 
 
@@ -312,14 +329,30 @@ def dump(data):
 
 def main():
     ap = argparse.ArgumentParser(description="生成聚合站的四个更新/公告 JSON")
-    ap.add_argument("--source-dir", help="离线底稿目录（不填则联网抓取）")
+    src = ap.add_mutually_exclusive_group()
+    src.add_argument("--source-dir", help="指定底稿目录（不填则用仓内 tools/release-source/）")
+    src.add_argument("--online", action="store_true", help="忽略仓内底稿，直接联网拉老站底稿")
     ap.add_argument("--check", action="store_true", help="只校验现网文件是否与生成结果一致，不写盘")
     ap.add_argument("--out-dir", help="输出根目录（默认仓库根）")
     args = ap.parse_args()
 
     out_root = os.path.abspath(args.out_dir) if args.out_dir else ROOT
+
+    # 底稿来源：仓内 tools/release-source/（默认）> 指定目录 > 老站联网
+    source_dir = args.source_dir
+    print("== 底稿来源 ==")
+    if source_dir:
+        print("  指定目录 " + source_dir)
+    elif args.online:
+        print("  老站联网拉取（--online）")
+    elif os.path.isdir(RELEASE_SOURCE_DIR):
+        source_dir = RELEASE_SOURCE_DIR
+        print("  仓内底稿 " + os.path.relpath(RELEASE_SOURCE_DIR, ROOT))
+    else:
+        print("  [警告] 仓内底稿目录不存在，改用老站联网拉取")
+
     print("== 拉底稿 ==")
-    sources = load_sources(args.source_dir)
+    sources = load_sources(source_dir)
 
     print("== 生成 ==")
     results = {}

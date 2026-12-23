@@ -29,7 +29,7 @@ HERO_TEXT = "两个用 AI 做出来的安卓软件：Narvyn 和拾册。Vibe Cod
 
 FEATURED = [
     dict(title="Narvyn", baseline="看到就下，下完就玩", category="Android",
-         color="#2458D8", date="v1.5.1", slug="narvyn",
+         color="#2458D8", date="v1.6.1", slug="narvyn",
          img="narvyn-cover", w=1920, h=1080, alt="Narvyn 应用界面"),
     dict(title="拾册", baseline="把整本教材，装进口袋。", category="Android",
          color="#2458D8", date="v3.5", slug="shice",

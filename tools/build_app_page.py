@@ -103,7 +103,7 @@ PAGES = {
         hero=dict(
             title="Narvyn",
             baseline="看到就下，下完就玩",
-            date="v1.5.1",
+            date="v1.6.1",
             categories=["Android"],
             skills=["瀑布流浏览", "分段多连接下载", "断点续传",
                     "内置 Windows 模拟器", "解压即用", "离线缓存"],
@@ -112,8 +112,8 @@ PAGES = {
             image=("narvyn-cover", 1920, 1080, "Narvyn 应用界面"),
             # 用户明确要求两个软件都要有下载入口（两个官网要合并到这一个站）
             # APK = Narvyn/narvyn/build/app/outputs/apk/release/app-release.apk
-            #       （18,706,400 B，sha1 5454eddf… 与官网 update.json 一致）
-            link=dict(title="下载 v1.5.1", to="/downloads/narvyn-v1.5.1.apk", external=True),
+            #       （双架构 arm64-v8a + x86_64，31,034,213 B，sha1 2DB3C81D… 与 narvyn/update.json 一致）
+            link=dict(title="下载 v1.6.1", to="/downloads/narvyn-v1.6.1.apk", external=True),
         ),
         slices=[
             dict(image=("narvyn-cover", 1920, 1080, "Narvyn 应用界面")),
@@ -135,8 +135,8 @@ PAGES = {
                          ("narvynfeat3", 1200, 573, "Narvyn 模拟器特性")]),
             dict(image=("narvynfeat1", 1200, 573, "Narvyn 首页特性")),
             dict(image=("narvyn-shot-home", 720, 1280, "Narvyn 首页")),
-            dict(title="下载 v1.5.1",
-                 text=("v1.5.1，18.7 MB。装完直接打开就能用。"),
+            dict(title="下载 v1.6.1",
+                 text=("v1.6.1，31.0 MB。装完直接打开就能用。"),
                  images=[("narvynfeat1", 1200, 573, "Narvyn 首页特性"),
                          ("narvynfeat2", 1200, 573, "Narvyn 下载特性"),
                          ("narvynfeat3", 1200, 573, "Narvyn 模拟器特性"),

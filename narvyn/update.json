@@ -1,15 +1,22 @@
 {
-  "versionName": "1.5.1",
-  "versionCode": 7,
-  "title": "V1.5.1",
+  "versionName": "1.6.1",
+  "versionCode": 9,
+  "title": "V1.6.1",
   "forceUpdate": true,
-  "url": "https://eir.loc.cc/downloads/narvyn-v1.5.1.apk",
-  "urlBackup": "https://wangyi-site.pages.dev/downloads/narvyn-v1.5.1.apk",
-  "apkSize": 18706400,
-  "sha1": "5454eddf221ff86d6854f6a5092a00f6d6854708",
+  "url": "https://eir.loc.cc/downloads/narvyn-v1.6.1.apk",
+  "urlBackup": "https://wangyi-site.pages.dev/downloads/narvyn-v1.6.1.apk",
+  "apkSize": 31034213,
+  "sha1": "2DB3C81D236E00120E7A796A6578D02EF397A077",
   "notes": [
-    "浏览器里下载的东西现在单独使用更高的连接数（默认 12 路），同一链接下载更快；可在「下载器设置 → 浏览器下载线程数」里调整",
-    "普通下载的「下载线程数」保持不变，两套互不影响",
-    "其余为稳定性修补"
+    "修复主站网络不可达时启动门无限转圈：预热 8 秒未完成也会进入主界面，设置/本地库照常可用",
+    "主站连接失败时给出可读提示（不再只显示 HTTP -1）：提示切换移动数据或代理后重试",
+    "设置页初始化增加异常保护：通知权限请求失败不会再让整页空白",
+    "详情页新增多源资料补全：VNDB / Bangumi / CnGal 的评分、角色、关联作品与外部链接，可在设置里逐源开关",
+    "新增个人游戏库：想玩 / 在玩 / 已玩 / 弃坑、0-10 评分、短评，以及 JSON 备份的导出与导入",
+    "新增攻略节点编辑与系统悬浮窗（边玩边看），支持从纯文本导入",
+    "新增本地游戏目录只读扫描与标题匹配，快速把已装的游戏关联到库里",
+    "新增局域网传库：同一 Wi-Fi 下用配对码在两台设备间合并游戏库与攻略",
+    "平板/横屏适配：≥600dp 用左侧栏导航，瀑布流列数自适应，详情页正文限宽",
+    "下载失败原因分类、通知栏「取消全部」、限速说明"
   ]
 }
