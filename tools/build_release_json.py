@@ -62,6 +62,9 @@
 6. 不发明字段、不删字段：底稿有的键一律保留
    （含 Narvyn 公告的 _comment / _note2；_comment 由本脚本固定成新托管点的说明，
    公告条目内容一律以底稿为准）。
+   ★ 唯一的例外 = 拾册清单的 sha1 / apkSize：这两个字段**按 downloads/ 里的实际
+   APK 现算**（2026-12-23 加），不从底稿照抄 —— 换包后底稿里的老值必然对不上。
+   App 端 UpdateManifestParser 全用 opt* 容错，多出来的 sha1 会被静默忽略。
 
 公告排除清单（EXCLUDED_ANNOUNCEMENT_IDS）
 -----------------------------------------
@@ -83,6 +86,7 @@
   外层结构是 {"items": [...]}。
 - 拾册更新清单：update/UpdateManifestParser.kt 读
   versionCode / versionName / apkUrl / updateLog / force（另认 apkSize / publishedAt）。
+  ★ 清单里的 sha1 是本脚本按实际 APK 算出来、给人和工具核对的；App 不读（opt* 会忽略）。
 - 拾册公告：update/Announcement.kt 的 AnnouncementParser 读 JSON 数组，
   每条 id / kind / title / summary / body / date（另认 expiresAt）。
 
@@ -301,9 +305,17 @@ def build_shice_update(src):
     m["apkUrl"] = SHICE_MAIN_URL
     m = rewrite_urls(m)
     facts = apk_facts(SHICE_APK)
-    if facts:
-        size, sha1 = facts
-        print("  [参考] 该清单结构无 apkSize/sha1 字段（不新增字段）；实际 APK size=" + str(size))
+    if facts is None:
+        raise SystemExit("[错误] 本地没有 downloads/" + SHICE_APK
+                         + "，算不出拾册清单的 sha1/apkSize；先把包放进 downloads/ 再跑。")
+    size, sha1 = facts
+    # sha1 / apkSize 一律**按实际 APK 现算**，不从底稿照抄 ——
+    # 底稿是发版前的老值，换包后必然对不上；这里算出来的才是权威。
+    # （App 端 UpdateManifestParser 全用 opt* 容错，多出来的 sha1 键会被静默忽略，
+    #  apkSize 它本来就读。）
+    m["sha1"] = sha1
+    m["apkSize"] = size
+    print("  [写入] 拾册清单 sha1=" + sha1 + "  apkSize=" + str(size))
     return m
 
 
