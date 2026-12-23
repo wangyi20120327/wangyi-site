@@ -12,7 +12,7 @@
     shice/update.json           拾册（ShiCe）的更新清单
     shice/announcements.json    拾册（ShiCe）的公告清单
 
-这四个文件**不是手写的**：本脚本拉底稿 → 改下载地址 → 按排除清单剔除指定公告 → 落盘，
+这四个文件**不是手写的**：本脚本拉底稿 → 改下载地址 / 图片直链 → 按排除清单剔除指定公告 → 落盘，
 以后发版时改脚本顶部的版本常量再跑一次即可（幂等，可重复执行）。
 
 来源（底稿，两个旧官网）
@@ -39,10 +39,15 @@
    （app/.../update/UpdateConfig.kt 的 DEFAULT_MANIFEST_URLS），不写进这个 JSON。
 4. 版本号**照抄底稿**，脚本不擅自递增：底稿与脚本顶部的版本常量不一致时直接报错，
    发版时先改常量再跑。
-5. 公告条目**除「排除清单」外一条不删不改**，只做「指向老站的下载链接 → 聚合站」的改写。
-   当前底稿的公告正文里没有指向老站的下载链接；图片直链仍指向
-   narvyn.pages.dev/assets/img/*.webp —— 聚合站没有托管这些图，老站还在线时保持原样，
-   老站下线时再把图迁到聚合站并改链接。
+5. 公告条目**除「排除清单」外一条不删不改**，只做「指向老站的下载链接 / 图片直链 → 聚合站」的改写。
+   - 下载链接：底稿的公告正文里没有指向老站的下载链接（清单里的 APK 链接见规则 1/2/3）。
+   - 图片直链：底稿的 images 指向 narvyn.pages.dev/assets/img/*.webp。这三张图
+     （shot-home / shot-downloads / shot-emulator）已于 2026-12-23 从老站原样下载
+     （HTTP 200、同名同字节）迁入本仓 assets/img/narvyn/，脚本一律把图片直链改写成
+     https://eir.loc.cc/assets/img/narvyn/<文件名>，老站下线后公告图墙不再腐烂。
+     ※ 以后新增图片：先把图放进 assets/img/narvyn/（保持同名同字节），
+       再把下面 OLD_IMG_PATTERN 的后缀范围扩到对应格式；
+       扩展前脚本会把新格式的直链留在老站（老站还在时暂时看不出问题，下线即烂）。
 6. 不发明字段、不删字段：底稿有的键一律保留
    （含 Narvyn 公告的 _comment / _note2；_comment 由本脚本固定成新托管点的说明，
    公告条目内容一律以底稿为准）。
@@ -128,6 +133,13 @@ OLD_APK_PATTERNS = [
     (re.compile(r"https?://pageants\.pages\.dev/downloads/ShiCe-v[\d.]+\.apk", re.I), SHICE_MAIN_URL),
 ]
 
+# 公告图墙直链：老站 narvyn.pages.dev/assets/img/<文件名> → 聚合站 /assets/img/narvyn/<文件名>。
+# 这三张图已随仓入库（同名同字节，见规则 5），老站下线后直链不烂。
+# 只覆盖 .webp：新增其它格式的图片要先迁进 assets/img/narvyn/，再把这里的正则后缀扩开。
+NARVYN_IMG_DIR = "assets/img/narvyn"
+OLD_IMG_PATTERN = re.compile(
+    r"https?://narvyn\.pages\.dev/assets/img/([A-Za-z0-9._-]+\.webp)", re.I)
+
 # ★ 公告排除清单（按 id 命中，只影响 Narvyn 公告，其余条目原样保留）。
 #   用户 2026-12-23 决定删除「实测性质的弹窗公告」：
 #     p-2026-10-07-clock 《听 100 万遍〈反方向的钟〉能回到国庆前吗？》
@@ -181,11 +193,13 @@ def load_sources(source_dir):
 
 
 def rewrite_urls(obj):
-    """递归替换字符串里指向老站 APK 的链接。"""
+    """递归替换字符串里指向老站的链接：老站 APK 直链、老站公告图片直链。"""
     if isinstance(obj, str):
         out = obj
         for pattern, replacement in OLD_APK_PATTERNS:
             out = pattern.sub(replacement, out)
+        out = OLD_IMG_PATTERN.sub(
+            lambda m: MAIN_BASE + "/" + NARVYN_IMG_DIR + "/" + m.group(1), out)
         return out
     if isinstance(obj, list):
         return [rewrite_urls(v) for v in obj]
