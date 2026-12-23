@@ -12,7 +12,7 @@
     shice/update.json           拾册（ShiCe）的更新清单
     shice/announcements.json    拾册（ShiCe）的公告清单
 
-这四个文件**不是手写的**：本脚本拉底稿 → 只改下载地址 → 落盘，
+这四个文件**不是手写的**：本脚本拉底稿 → 改下载地址 → 按排除清单剔除指定公告 → 落盘，
 以后发版时改脚本顶部的版本常量再跑一次即可（幂等，可重复执行）。
 
 来源（底稿，两个旧官网）
@@ -39,13 +39,23 @@
    （app/.../update/UpdateConfig.kt 的 DEFAULT_MANIFEST_URLS），不写进这个 JSON。
 4. 版本号**照抄底稿**，脚本不擅自递增：底稿与脚本顶部的版本常量不一致时直接报错，
    发版时先改常量再跑。
-5. 公告条目**一条不删不改**，只做「指向老站的下载链接 → 聚合站」的改写。
+5. 公告条目**除「排除清单」外一条不删不改**，只做「指向老站的下载链接 → 聚合站」的改写。
    当前底稿的公告正文里没有指向老站的下载链接；图片直链仍指向
    narvyn.pages.dev/assets/img/*.webp —— 聚合站没有托管这些图，老站还在线时保持原样，
    老站下线时再把图迁到聚合站并改链接。
 6. 不发明字段、不删字段：底稿有的键一律保留
    （含 Narvyn 公告的 _comment / _note2；_comment 由本脚本固定成新托管点的说明，
    公告条目内容一律以底稿为准）。
+
+公告排除清单（EXCLUDED_ANNOUNCEMENT_IDS）
+-----------------------------------------
+按 id 命中并剔除，只影响 Narvyn 公告，其余条目原样保留：
+    p-2026-10-07-clock  《听 100 万遍〈反方向的钟〉能回到国庆前吗？》
+★ 用户 2026-12-23 拍板删除：这条是**实测性质的弹窗公告** ——
+  正文自称「实验记录」、个人向视频、kind=popup 每次冷启动都弹、
+  视频挂在 gh.zwy.one 反代上实测不可用（点开大概率白屏）。
+  排除规则写死在脚本里 ⇒ 下次重跑脚本不会把它生成回来，
+  产物与仓库现状保持一致（--check 可验证）。
 
 字段口径（与两个 App 的解析代码一致）
 --------------------------------------
@@ -117,6 +127,16 @@ OLD_APK_PATTERNS = [
     (re.compile(r"https?://narvyn\.pages\.dev/(?:download/)?Narvyn\.apk", re.I), NARVYN_MAIN_URL),
     (re.compile(r"https?://pageants\.pages\.dev/downloads/ShiCe-v[\d.]+\.apk", re.I), SHICE_MAIN_URL),
 ]
+
+# ★ 公告排除清单（按 id 命中，只影响 Narvyn 公告，其余条目原样保留）。
+#   用户 2026-12-23 决定删除「实测性质的弹窗公告」：
+#     p-2026-10-07-clock 《听 100 万遍〈反方向的钟〉能回到国庆前吗？》
+#   判据：正文自称「实验记录」、个人向视频、kind=popup 每次冷启动都弹、
+#         视频挂在 gh.zwy.one 反代上实测不可用（点开大概率白屏）。
+#   规则写死在这里 ⇒ 重跑脚本不会把它生成回来，产物与仓库现状保持一致。
+EXCLUDED_ANNOUNCEMENT_IDS = (
+    "p-2026-10-07-clock",
+)
 
 # Narvyn 公告文件顶部的说明（随托管点变化，由脚本固定）。
 NARVYN_ANNOUNCEMENT_COMMENT = (
@@ -225,7 +245,21 @@ def build_narvyn_announcements(src):
     if not isinstance(a, dict) or not isinstance(a.get("items"), list):
         raise SystemExit("[错误] Narvyn 公告底稿结构不对（应为带 items 数组的 JSON 对象）")
     a["_comment"] = NARVYN_ANNOUNCEMENT_COMMENT  # 说明随托管点更新，条目不动
-    print("  [公告] 条目 " + str(len(a["items"])) + " 条，一条不删不改")
+    # 按排除清单剔除条目（只认 id，逐条精确匹配），其余条目原样保留。
+    total = len(a["items"])
+    kept = []
+    dropped = []
+    for it in a["items"]:
+        item_id = str(it.get("id", ""))
+        if item_id in EXCLUDED_ANNOUNCEMENT_IDS:
+            dropped.append(item_id)
+            continue
+        kept.append(it)
+    a["items"] = kept
+    if dropped:
+        print("  [排除] 按排除清单剔除公告条目：" + "、".join(dropped))
+    print("  [公告] 条目 " + str(len(kept)) + " 条（底稿 " + str(total)
+          + " 条，剔除 " + str(len(dropped)) + " 条，其余原样保留）")
     return a
 
 
@@ -246,7 +280,7 @@ def build_shice_announcements(src):
     a = rewrite_urls(src)
     if not isinstance(a, list):
         raise SystemExit("[错误] 拾册公告底稿结构不对（应为 JSON 数组）")
-    print("  [公告] 条目 " + str(len(a)) + " 条，一条不删不改")
+    print("  [公告] 条目 " + str(len(a)) + " 条，一条不删不改（拾册无排除规则）")
     return a
 
 
