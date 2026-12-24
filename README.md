@@ -117,10 +117,9 @@ wangyi-site/
 ├── shice/                  ← ★ 给拾册 App 取数
 │   ├── update.json         ←   更新清单
 │   └── announcements.json  ←   公告清单（JSON 裸数组）
-├── downloads/              ← APK 分发
-│   ├── narvyn-v1.5.1.apk   ←   18,706,400 B / sha1 `5454EDDF…4708`（旧包，停机版，删否待定）
-│   ├── narvyn-v1.6.1.apk   ←   31,023,129 B / sha1 `3A39FD57…EBE`（新包，自有证书，未上线）
-│   └── shice-v3.5.apk      ←   18,653,756 B / sha1 `00A8A74A…B859`（新包，自有证书，未上线）
+├── downloads/              ← APK 分发（2 个，均已上线）
+│   ├── narvyn-v1.6.1.apk   ←   18,891,904 B / sha1 `A0894AF7…4816`（单 arm64，自有证书）
+│   └── shice-v3.5.apk      ←   18,653,668 B / sha1 `E0199B87…114D`（自有证书）
 ├── assets/
 │   ├── img/narvyn/         ←   公告图墙用图（shot-home / shot-downloads / shot-emulator .webp）
 │   └── svg/                ←   图标与箭头等
@@ -222,20 +221,21 @@ tools/release-source/shice-announcements.json  ──→  shice/announcements.js
 
 ## 当前版本与发布方式
 
-### 线上现状（2026-12-24 复测，结论与 12-23 一致）
+### 线上现状（2026-12-24 夜推送后实测，已上线）
 
-| 资源 | 线上实际 | 仓库里（未上线） |
-| --- | --- | --- |
-| `/narvyn/update.json` | **200 但 `text/html`**（SPA 回落首页，不是 JSON） | 1.6.1 / versionCode 9 |
-| `/narvyn/announcements.json` | 同上，回落 HTML | 4 条公告 |
-| `/shice/update.json` | 同上，回落 HTML | 3.5 / versionCode 14 |
-| `/shice/announcements.json` | 同上，回落 HTML | 2 条公告 |
-| `/downloads/narvyn-v1.5.1.apk` | **18,706,400 B，真实 APK**（旧包） | 同上 |
-| `/downloads/shice-v3.5.apk` | **10,517,676 B，真实 APK**（旧 **Android Debug** 签名包） | 18,653,756 B 自有证书包 |
-| `/downloads/narvyn-v1.6.1.apk` | **回落 HTML**（新包不在线） | 31,023,129 B 自有证书包 |
+| 资源 | 线上实际（主源 `eir.loc.cc`，备源 `wangyi-site.pages.dev` 一致） |
+| --- | --- |
+| `/narvyn/update.json` | **200 + `application/json`**，1.6.1 / vc 9，`apkSize` 18891904，`sha1` `A0894AF7…`，`urlBackup` 指向备源 |
+| `/narvyn/announcements.json` | 200 + JSON，**3 条**（`p-2026-10-22-rollback` 已列入脚本排除清单剔除） |
+| `/shice/update.json` | **200 + `application/json`**，3.5 / vc 14，`apkSize` 18653668，`sha1` `E0199B87…`，`updateLog` 含第 6 条 |
+| `/shice/announcements.json` | 200 + JSON |
+| `/downloads/narvyn-v1.6.1.apk` | 200 + APK，**18,891,904 B**，流式 sha1 = `A0894AF7…`（单 arm64，自有证书 `CN=Narvyn`） |
+| `/downloads/shice-v3.5.apk` | 200 + APK，**18,653,668 B**，流式 sha1 = `E0199B87…`（自有证书 `CN=ShiCe`） |
+| `/downloads/narvyn-v1.5.1.apk` | 源站已删（`git rm`）；⚠ CF 边缘缓存未过期时旧链仍可能命中 APK |
 
-⇒ **本地的新包与四个清单都没上线**（本地 `main` 领先 `origin/main` **9 个提交**，
-`origin/main` 仍停在 `9d927bd`，**全部未 push**）。
+- 提交 `77c79c6` 已推送上线（远端 main = `77c79c6`）；本地 `origin/main` 引用未 fetch，`git status` 仍显示领先。
+- 旧包 `downloads/narvyn-v1.5.1.apk` 已删除；Narvyn App 的内置兜底下载地址已改指 1.6.1 新包（主源 + 备源）。
+- 内置 5 本教材 PDF **不在本站**，统一托管在 `https://github.com/wangyi20120327/downloads`（Release `shice-newtext-2026-11`）。
 
 页面里的下载入口是**相对路径**（`/downloads/narvyn-v1.6.1.apk`、`/downloads/shice-v3.5.apk`），
 两个域名下都能下到 ⇒ 换域名不用改页面。**两个域名只出现在「App 端取清单 / 公告图直链」层面。**
@@ -243,8 +243,8 @@ App 侧多源回退最终落到老站：
 
 | App | 老站（末位备用源）实际返回 |
 | --- | --- |
-| Narvyn | `https://narvyn.pages.dev/update.json` → **1.5.1 / versionCode 7** |
-| 拾册 | `https://pageants.pages.dev/update.json` → **3.5 / versionCode 14**，指向旧 Debug 签名包 |
+| Narvyn | `https://narvyn.pages.dev/update.json` → **1.5.1 / versionCode 7**（未动） |
+| 拾册 | `https://pageants.pages.dev/update.json` → **3.5 / versionCode 14**，指向旧 Debug 签名包（未动） |
 
 ### 发版流程（改版本 / 换包）
 
@@ -262,15 +262,14 @@ App 侧多源回退最终落到老站：
 
 1. 🔴 **push = 上线。** Pages 无构建步骤、无预览环境隔离；推 main 就是换线上内容。
    要「先看再上」就得先本地起静态服务器验，别拿 push 当试错手段。
-2. 🔴 **Pages 单文件上限 25 MiB。** 仓内 `downloads/narvyn-v1.6.1.apk` 是 **31,023,129 B（约 29.6 MiB）**，
-   **超过上限**。重新部署前必须先确认这个文件会不会被拒（超限会让整次部署回滚到旧版）。
-   参照：Narvyn 仓 `HANDOFF.md` 坑区、拾册仓 `AGENTS.md` 红线 9 都写了这条。
-   旧包 `narvyn-v1.5.1.apk` 18,706,400 B 在限内，拾册两个包都在限内。
+2. 🔴 **Pages 单文件上限 25 MiB。** 超限会让整次部署回滚到旧版。当前两个包都在限内：
+   `narvyn-v1.6.1.apk` 18,891,904 B（≈18.0 MiB，单 arm64；旧双架构包 31,023,129 B 已弃用）、
+   `shice-v3.5.apk` 18,653,668 B。换包后先核大小再推。
 3. 🔴 **`/assets/*` 在 Pages 上是 immutable（缓存一年）。** 换图**必须换文件名**，
    同名覆盖不会立刻生效。
 4. 🔴 **SPA 回落：路径不存在也返回 200 + `text/html`（首页 HTML）。**
-   本轮实测 `/narvyn/update.json`、`/shice/update.json`、`/downloads/narvyn-v1.6.1.apk`
-   在线上全部是这种回落。**App 侧绝不能把「200」当成功**，必须解析失败就换下一个源
+   （未 push 前实测 `/narvyn/update.json`、`/downloads/narvyn-v1.6.1.apk` 等全是这种回落；
+   现已上线返回正确 Content-Type，但机制不变。）**App 侧绝不能把「200」当成功**，必须解析失败就换下一个源
    （两个 App 的实现都是「空响应 / 校验失败 = 该源失败，回退下一个」）。
 5. 🔴 **四个 JSON 只能改底稿再生成。** 直接手改 `narvyn/update.json` 等产物，
    下次跑脚本会被覆盖，且 `--check` 会红。改 `tools/release-source/` 里的底稿。

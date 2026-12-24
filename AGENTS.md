@@ -20,9 +20,9 @@
 | 页面 | 首页 `index.html`、Narvyn `apps/narvyn/index.html`、拾册 `apps/shice/index.html`、关于我 `about/index.html`（4 个 SSR 静态页 + 4 份 `_payload.json`） |
 | 产物层 | Nuxt 导出的静态站（`_nuxt/`、`_i18n/`、`hdr/`、`assets/svg/`、favicon 系）。**动画 chunk 不再改**；内容层由 `tools/` 下的 Python 脚本改写 |
 | 取数清单 | `narvyn/update.json`、`narvyn/announcements.json`、`shice/update.json`、`shice/announcements.json` —— **不是手写的**，由 `tools/build_release_json.py` 从 `tools/release-source/` 的四份底稿生成，`--check` 可校验一致 |
-| 托管包 | `downloads/narvyn-v1.5.1.apk` 18,706,400 B（旧包，停机版，删否待定）、`downloads/narvyn-v1.6.1.apk` 31,023,129 B（自有证书，sha1 `3A39FD57…EBE`）、`downloads/shice-v3.5.apk` 18,653,756 B（自有证书，sha1 `00A8A74A…B859`） |
-| **线上现状** | **本地的新包与四个清单都没上线**：本地 `main` 领先 `origin/main` **9 个提交**（`origin/main` 仍停在 `9d927bd`，**全部未 push**）。实测线上 `/narvyn/update.json` 等四个 JSON 路径**返回 200 + 首页 HTML**（SPA 回落，不是 JSON）；`/downloads/narvyn-v1.6.1.apk` 同样回落 HTML；线上真实 APK 只有旧的 `narvyn-v1.5.1.apk`（18,706,400 B）与旧的 **Debug 签名** `shice-v3.5.apk`（10,517,676 B） |
-| 分支 | **只有 `main` 一个分支**，11 次提交，`origin = https://github.com/wangyi20120327/wangyi-site.git` |
+| 托管包 | `downloads/narvyn-v1.6.1.apk` 18,891,904 B（单 arm64，自有证书，sha1 `A0894AF7…4816`）、`downloads/shice-v3.5.apk` 18,653,668 B（自有证书，sha1 `E0199B87…114D`）。旧包 `downloads/narvyn-v1.5.1.apk` 已 `git rm` 删除 |
+| **线上现状** | **已上线（2026-12-24 夜，提交 `77c79c6` 已推送，远端 main = `77c79c6`）**：实测 `eir.loc.cc` 与 `wangyi-site.pages.dev` 的 `/narvyn/update.json`、`/shice/update.json` 均为 `application/json`（1.6.1 / vc9 / `apkSize` 18891904 / `sha1` `A0894AF7…`；3.5 / vc14 / `apkSize` 18653668 / `sha1` `E0199B87…`），两个 APK 流式 sha1 与清单一致。⚠ 本地 `origin/main` 引用未 fetch，`git status` 仍显示领先（以远端 API 实测为准） |
+| 分支 | **只有 `main` 一个分支**，`origin = https://github.com/wangyi20120327/wangyi-site.git` |
 | 页面脚本依赖 | `tools/buildlib.py:14-15` 硬编码 `SRC = …\ruanjian\akaru-mirror\site`（**仓外**）与 `DST = …\ruanjian\wangyi-site`；`prepare_assets.py` 还依赖仓外的 `Narvyn/`、`Pageant/`、`ShiCe/` |
 | 过程文件 | `findings.md`（已核事实，路径基于镜像站，部分结论已被后续 patch 覆盖）、`progress.md`（停在 2026-12-08）、`task_plan.md`（步骤 3/4/5/6 仍写「待办」但实际早已完成）—— **别当现状读** |
 
@@ -34,10 +34,10 @@
    - **换证书 = 换应用身份** ⇒ 老用户必须**卸载重装**，应用数据随之清空（用户已确认接受）。
    - 证书与口令**不入库、不进文档**。本站只放包与清单，**不碰签名流程**。
 2. **更新清单与公告托管在聚合站** `https://eir.loc.cc`（**主源**）/ `https://wangyi-site.pages.dev`（**备用源**）——
-   **主源在前、备用源在后**；**公告与更新清单独立成源**；两个 App 都有可编辑的「更新源」设置项；
+   **主源在前、备用源在后**；**公告与更新清单独立成源**；两个 App 内已无「更新源」设置项（2026-12-24 下线），内部多源/覆盖机制保留；
    **App 内置兜底公告已删除**（全源失败且无缓存时明确提示连不上，不再自带假公告）。
    本站的职责就是**把这两份数据按上面的顺序摆好**。
-3. **用户明确要求暂不 push、不部署、不动 Cloudflare。** 没有新指示前，**本地提交即可，不要推**。
+3. **push 前先问用户（push = 上线）。** 2026-12-24 夜已获用户明确指令「把这两个包给推上去吧」，`77c79c6` 已推送上线；之后再推仍需先问。
 
 ## 60 秒接手路线
 
@@ -68,8 +68,8 @@
    `_payload.json` → 空白页。用 `tools/patch_build_meta.py`。
 7. 🔴 **禁 `git add -A`。** 本仓已跟踪 230 个文件、含多个 ~18 MB 的 APK，一次误 add 会把临时文件
    或大文件带进提交。**按名 `git add`**。
-8. 🔴 **Pages 单文件上限 25 MiB。** 仓内 `downloads/narvyn-v1.6.1.apk` 是 31,023,129 B（约 29.6 MiB），
-   **超限**。重新部署前必须先确认这个文件会不会被拒（超限会让整次部署回滚到旧版）。
+8. 🔴 **Pages 单文件上限 25 MiB。** 超限会让整次部署回滚到旧版。当前两个包都在限内
+   （Narvyn 18,891,904 B ≈ 18.0 MiB 单 arm64；拾册 18,653,668 B）；换包后先核大小再推。
 9. 🔴 **`/assets/*` 在 Pages 上是 immutable（缓存一年）。** 换图**必须换文件名**；
    同名覆盖不会立刻生效。
 10. 🔴 **SPA 回落：路径不存在也返回 200 + `text/html`。** 判断资源在不在**看 Content-Type**，
@@ -174,7 +174,7 @@ wangyi-site/
 ├── apps/narvyn|shice/index.html + _payload.json  ← 两个 App 页（build_app_page.py 生成）
 ├── narvyn/                ← Narvyn 的更新清单 + 公告清单
 ├── shice/                 ← 拾册的更新清单 + 公告清单
-├── downloads/             ← APK（3 个）
+├── downloads/             ← APK（2 个：narvyn-v1.6.1 / shice-v3.5）
 ├── assets/img/narvyn/     ← 公告图墙用图
 ├── assets/svg/            ← 模板遗留图标（疑似占位，待确认）
 ├── cdn.sanity.io/images/zvxprgaj/production/  ← App 截图/卡片图（本地目录，刻意复刻 Sanity 路径）

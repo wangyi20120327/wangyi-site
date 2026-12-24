@@ -4,10 +4,9 @@
 > `findings.md`。卡里只写接手人**自己翻不出**的东西：意图、决策状态、现场快照、踩过的坑。
 > 工程事实带出处、链接 docs，不复述。
 
-**最后更新：** 2026-12-24 20:39 · by MCode（MiniMax Code）
-**项目阶段：** 跨项目交接总纲已生成，本仓四份文档（README / AGENTS / CLAUDE / HANDOFF）已同步到磁盘现状
-并补上指向总纲的入口；两个 App 的最新 release 包仍在本站 `downloads/`，清单 `apkSize`/`sha1`
-与实际包一致且 `--check` 通过。本轮**只做本地提交**，**未 push、未部署、未动 Cloudflare**。
+**最后更新：** 2026-12-24 23:30 · by WorkBuddy
+**项目阶段：** 修复轮**已上线**：两个新包（Narvyn 单 arm64 18.0 MiB、拾册 18,653,668 B）与四个清单已推送到远端
+（`77c79c6`），旧包 `narvyn-v1.5.1.apk` 已删除；`--check` 四个文件一致；两个新包均未装机。
 
 > **跨项目交接总纲：** 本项目的跨项目交接总纲见 ruanjian 根目录的 `AI-交接说明.md` ——
 > Narvyn / 拾册 / 聚合站三个项目的版本、包、证书、托管链路与未完成事项都在那儿，**先读它**。
@@ -29,7 +28,46 @@
 
 ---
 
-## ★ 本轮新增（2026-12-24 · 文档同步轮：指向跨项目交接总纲 + 事实复核）
+## ★ 本轮新增（2026-12-24 夜 · 修复轮：换包 + 删旧包 + 上线）
+
+### 1. 做了什么（文件级）
+
+| 文件 | 状态 | 内容 |
+| --- | --- | --- |
+| `downloads/narvyn-v1.6.1.apk` | 覆盖 | 单 arm64 精简包 **18,891,904 B** / sha1 `A0894AF7042D227D36FA401485EE9E31B67E4816`（原双架构 31,023,129 B 超 25 MiB 上限，已弃用） |
+| `downloads/shice-v3.5.apk` | 覆盖 | 重出包 **18,653,668 B** / sha1 `E0199B87DF21A71097ECC59944183F748361114D`（内置 5 本教材下载修复） |
+| `downloads/narvyn-v1.5.1.apk` | **删除**（`git rm`） | 停机版旧包；Narvyn 兜底地址已改指 1.6.1 |
+| `tools/build_release_json.py` | 改 | `EXCLUDED_ANNOUNCEMENT_IDS` 追加 `p-2026-10-22-rollback`（过时的「已退回 1.5.1」公告） |
+| `tools/release-source/narvyn-update.json` | 改 | `apkSize` → 18891904、`sha1` → `A0894AF7…`、`notes` 追加兜底改指与精简说明 |
+| `tools/release-source/shice-update.json` | 改 | `updateLog` 追加第 6 条（修复内置 5 本教材下载链接失效问题） |
+| `narvyn/update.json`、`narvyn/announcements.json`、`shice/update.json`、`shice/announcements.json` | 重生成 | `python tools/build_release_json.py` 产出，`--check` 四件一致 |
+| `README.md` / `AGENTS.md` | 改 | 托管包 / 线上现状 / 25 MiB 红线 / downloads 目录树刷新 |
+
+### 2. 验了什么 / 什么没验
+
+**验了**
+- `--check` 四个文件全部一致（换包后实跑）。
+- 推送：git 直连/代理均不通 ⇒ 走 GitHub Git Data API 逐提交复刻 10 个提交（blob/tree/commit sha 全部一致），PATCH `refs/heads/main` 成功，远端 main = `77c79c66…`。
+- 线上实测（推送后约 20s 生效）：主源与备源的 `/narvyn/update.json`、`/shice/update.json` 为 `application/json` 且字段与新包一致；两个 APK 流式 sha1 与清单一致；两个 App 页 200 `text/html`；`narvyn/announcements.json` 剩 3 条（无 rollback 条目）。
+- `downloads/narvyn-v1.5.1.apk` 源站已删（带 `?bust=` 回落 HTML）。
+
+**没验**
+- 两个新包均**未装机**（真机上仍是 20:05 前后的旧构建）。
+- `narvyn-v1.5.1.apk` 因 CF 边缘缓存未过期（`cf-cache-status: REVALIDATED`），短时间内旧链仍可能返回 APK —— 待自然失效。
+
+### 3. 现场快照
+
+- 本地 HEAD = `77c79c6`；远端 main 已 = `77c79c6`；本地 `origin/main` 引用未 fetch，`git status` 仍显示领先 10。
+- `downloads/` 只剩 2 个包（两个都在 25 MiB 限内）。
+
+### 4. 开放项
+1. 🔴 两个新包装机验证（Narvyn 单 arm64 包、拾册新包）。
+2. ★ 老站 `narvyn.pages.dev` / `pageants.pages.dev` 仍在线（末位备用源），何时下线待用户定。
+3. ★ 拾册 `timed` 变体是旧构建（不含内置教材修复），若线上要发 timed 须重出。
+
+---
+
+## （历史）2026-12-24 · 文档同步轮：指向跨项目交接总纲 + 事实复核
 
 ### 1. 做了什么（文件级）
 
