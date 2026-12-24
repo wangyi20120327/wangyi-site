@@ -169,6 +169,7 @@ wangyi-site/
 ├── CLAUDE.md              ← 指向本文件，给 Claude Code 用
 ├── README.md              ← 入口：站点是什么、怎么构建、目录结构、已知坑
 ├── HANDOFF.md             ← 交接看板：现在在哪、下一步做什么
+├── 会话交接.md            ← 2026-12-24 夜修复轮的会话交接单（改网站代码前先读）
 ├── index.html + _payload.json          ← 首页（build_home.py 生成）
 ├── about/index.html + _payload.json    ← 关于我（build_about.py 生成）
 ├── apps/narvyn|shice/index.html + _payload.json  ← 两个 App 页（build_app_page.py 生成）
@@ -184,6 +185,7 @@ wangyi-site/
 │   ├── buildlib.py        ←   payload/HTML 同步改写底座（硬编码 SRC/DST 绝对路径）
 │   ├── build_home.py  build_app_page.py  build_about.py
 │   ├── build_release_json.py  ←   四个清单/公告 JSON 生成器（唯一带 --check）
+│   ├── push_via_api.py    ←   git 不通时走 GitHub Git Data API 推送 main
 │   ├── patch_*.py  make_*.py  prepare_assets.py  scan_logo.py  extract_glyphs.py
 │   └── release-source/    ←   ★ 四份底稿 + README（生成脚本的输入）
 ├── findings.md  progress.md  task_plan.md   ← 过程文件（部分已过时）
