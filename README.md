@@ -11,6 +11,7 @@ Cloudflare Pages 静态站：**Narvyn** 与 **拾册（ShiCe）** 两个 Android
 | **部署形态** | Cloudflare Pages **从仓库根直接部署**：框架预设「无」、构建命令**空**、输出目录 `/` |
 | **站点品牌** | 王祎（首页标题「王祎 · 软件作品集」） |
 | **页面** | 首页 `index.html` ／ Narvyn `apps/narvyn/index.html` ／ 拾册 `apps/shice/index.html` ／ 关于我 `about/index.html` |
+| **跨项目总纲** | **本项目的跨项目交接总纲见 ruanjian 根目录的 `AI-交接说明.md`**（Narvyn / 拾册 / 聚合站三个项目的版本/包/证书/托管/待办都在那儿，**先读它**） |
 
 > ⚠ **仓库里是什么，线上就是什么。** 本站没有构建步骤：Pages 只是把仓库根当静态文件目录发出去。
 > 所以 **push = 上线**，不存在「先构建再部署」这道缓冲。
@@ -25,6 +26,7 @@ Cloudflare Pages 静态站：**Narvyn** 与 **拾册（ShiCe）** 两个 Android
 | 要动手改东西（脚本、页面、清单、素材） | **`AGENTS.md`** ★ 先看红线 |
 | 上一班干了什么、现在卡在哪、还有什么待拍板 | **`HANDOFF.md`** ★ 顶卡在最上 |
 | Claude 系工具 | **`CLAUDE.md`**（只是指向 `AGENTS.md` 的指针） |
+| 想知道聚合站之外的另一半（Narvyn、拾册、三个项目的共同约定） | **`C:\Users\111\Desktop\ruanjian\AI-交接说明.md`**（跨项目交接总纲） |
 | 四个清单 / 公告 JSON 的底稿来历 | `tools/release-source/README.md` |
 
 ---
@@ -116,9 +118,9 @@ wangyi-site/
 │   ├── update.json         ←   更新清单
 │   └── announcements.json  ←   公告清单（JSON 裸数组）
 ├── downloads/              ← APK 分发
-│   ├── narvyn-v1.5.1.apk   ←   18,706,400 B（旧包，停机版，删否待定）
-│   ├── narvyn-v1.6.1.apk   ←   31,023,129 B（新包，自有证书，未上线）
-│   └── shice-v3.5.apk      ←   18,653,756 B（新包，自有证书，未上线）
+│   ├── narvyn-v1.5.1.apk   ←   18,706,400 B / sha1 `5454EDDF…4708`（旧包，停机版，删否待定）
+│   ├── narvyn-v1.6.1.apk   ←   31,023,129 B / sha1 `3A39FD57…EBE`（新包，自有证书，未上线）
+│   └── shice-v3.5.apk      ←   18,653,756 B / sha1 `00A8A74A…B859`（新包，自有证书，未上线）
 ├── assets/
 │   ├── img/narvyn/         ←   公告图墙用图（shot-home / shot-downloads / shot-emulator .webp）
 │   └── svg/                ←   图标与箭头等
@@ -220,7 +222,7 @@ tools/release-source/shice-announcements.json  ──→  shice/announcements.js
 
 ## 当前版本与发布方式
 
-### 线上现状（2026-12-23 实测）
+### 线上现状（2026-12-24 复测，结论与 12-23 一致）
 
 | 资源 | 线上实际 | 仓库里（未上线） |
 | --- | --- | --- |
@@ -232,7 +234,7 @@ tools/release-source/shice-announcements.json  ──→  shice/announcements.js
 | `/downloads/shice-v3.5.apk` | **10,517,676 B，真实 APK**（旧 **Android Debug** 签名包） | 18,653,756 B 自有证书包 |
 | `/downloads/narvyn-v1.6.1.apk` | **回落 HTML**（新包不在线） | 31,023,129 B 自有证书包 |
 
-⇒ **本地的新包与四个清单都没上线**（本地 `main` 领先 `origin/main` **8 个提交**，
+⇒ **本地的新包与四个清单都没上线**（本地 `main` 领先 `origin/main` **9 个提交**，
 `origin/main` 仍停在 `9d927bd`，**全部未 push**）。
 
 页面里的下载入口是**相对路径**（`/downloads/narvyn-v1.6.1.apk`、`/downloads/shice-v3.5.apk`），
@@ -289,7 +291,7 @@ App 侧多源回退最终落到老站：
 11. ★ **老站还在线但停在旧版**（`narvyn.pages.dev` = 1.5.1/`v7`，
     `pageants.pages.dev` = 拾册 3.5/`v14` 指向 Debug 签名包）。它们是 App 当前的**末位备用源**，
     老站下线前 App 的取数链是完整的；下线后必须先把聚合站推上去，否则 App 会全源失败。
-12. ★ **禁 `git add -A`。** 本仓已跟踪 226 个文件，含多个 ~18 MB 的 APK；
+12. ★ **禁 `git add -A`。** 本仓已跟踪 230 个文件，含多个 ~18 MB 的 APK；
     一次误 add 会把临时文件或大文件带进提交。
 13. ★ **路由预渲染契约在 `_nuxt/builds/meta/*.json`**：现值
     `["/", "/about", "/apps/narvyn", "/apps/shice"]`。新增或改名路由必须同步改它
@@ -324,6 +326,7 @@ App 侧多源回退最终落到老站：
 
 | 文件 | 管什么 | 什么时候读 |
 | --- | --- | --- |
+| `..\AI-交接说明.md`（ruanjian 根目录） | 跨项目交接总纲：三个项目的版本/包/证书/托管/待办 | **接手第一步** |
 | `README.md` | 入口：是什么、怎么构建、目录结构、已知坑 | 第一次来 |
 | `AGENTS.md` | 协作约定、红线、常用命令、文件地图 | 动手改东西之前 |
 | `CLAUDE.md` | 给 Claude 系工具的指针 | Claude 系 |

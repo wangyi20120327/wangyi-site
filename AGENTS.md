@@ -7,7 +7,10 @@
 > - **CLAUDE.md** 只是指向本文件的指针。
 > - 别的 AI / 网页 / 子代理的结论一律先进 `findings.md`（标已证/待证），不写进本文件正文。
 
-## 30 秒现状（2026-12-23 实测）
+> **跨项目交接总纲：** 本项目的跨项目交接总纲见 ruanjian 根目录的 `AI-交接说明.md` ——
+> Narvyn / 拾册 / 聚合站三个项目的版本、包、证书、托管链路与未完成事项都在那儿，跨仓改动前先读它。
+
+## 30 秒现状（2026-12-24 复测）
 
 | 项 | 值 |
 | --- | --- |
@@ -18,8 +21,8 @@
 | 产物层 | Nuxt 导出的静态站（`_nuxt/`、`_i18n/`、`hdr/`、`assets/svg/`、favicon 系）。**动画 chunk 不再改**；内容层由 `tools/` 下的 Python 脚本改写 |
 | 取数清单 | `narvyn/update.json`、`narvyn/announcements.json`、`shice/update.json`、`shice/announcements.json` —— **不是手写的**，由 `tools/build_release_json.py` 从 `tools/release-source/` 的四份底稿生成，`--check` 可校验一致 |
 | 托管包 | `downloads/narvyn-v1.5.1.apk` 18,706,400 B（旧包，停机版，删否待定）、`downloads/narvyn-v1.6.1.apk` 31,023,129 B（自有证书，sha1 `3A39FD57…EBE`）、`downloads/shice-v3.5.apk` 18,653,756 B（自有证书，sha1 `00A8A74A…B859`） |
-| **线上现状** | **本地的新包与四个清单都没上线**：本地 `main` 领先 `origin/main` **8 个提交**（`origin/main` 仍停在 `9d927bd`，**全部未 push**）。实测线上 `/narvyn/update.json` 等四个 JSON 路径**返回 200 + 首页 HTML**（SPA 回落，不是 JSON）；`/downloads/narvyn-v1.6.1.apk` 同样回落 HTML；线上真实 APK 只有旧的 `narvyn-v1.5.1.apk`（18,706,400 B）与旧的 **Debug 签名** `shice-v3.5.apk`（10,517,676 B） |
-| 分支 | **只有 `main` 一个分支**，10 次提交，`origin = https://github.com/wangyi20120327/wangyi-site.git` |
+| **线上现状** | **本地的新包与四个清单都没上线**：本地 `main` 领先 `origin/main` **9 个提交**（`origin/main` 仍停在 `9d927bd`，**全部未 push**）。实测线上 `/narvyn/update.json` 等四个 JSON 路径**返回 200 + 首页 HTML**（SPA 回落，不是 JSON）；`/downloads/narvyn-v1.6.1.apk` 同样回落 HTML；线上真实 APK 只有旧的 `narvyn-v1.5.1.apk`（18,706,400 B）与旧的 **Debug 签名** `shice-v3.5.apk`（10,517,676 B） |
+| 分支 | **只有 `main` 一个分支**，11 次提交，`origin = https://github.com/wangyi20120327/wangyi-site.git` |
 | 页面脚本依赖 | `tools/buildlib.py:14-15` 硬编码 `SRC = …\ruanjian\akaru-mirror\site`（**仓外**）与 `DST = …\ruanjian\wangyi-site`；`prepare_assets.py` 还依赖仓外的 `Narvyn/`、`Pageant/`、`ShiCe/` |
 | 过程文件 | `findings.md`（已核事实，路径基于镜像站，部分结论已被后续 patch 覆盖）、`progress.md`（停在 2026-12-08）、`task_plan.md`（步骤 3/4/5/6 仍写「待办」但实际早已完成）—— **别当现状读** |
 
@@ -38,6 +41,7 @@
 
 ## 60 秒接手路线
 
+0. 读跨项目总纲 `C:\Users\111\Desktop\ruanjian\AI-交接说明.md`（三个项目的版本/包/证书/托管/待办）。
 1. 读本文件（你在做的事）。
 2. 读 `HANDOFF.md` **顶卡**：上一班改了什么 / 验证到什么程度 / 开放项按优先级排好了。
 3. 读 `README.md` 的「怎么构建与运行」与「已知问题与坑」。
@@ -62,7 +66,7 @@
 6. 🔴 **新增/改名路由必须同步 `_nuxt/builds/meta/*.json` 的 prerendered 清单**
    （现值 `["/", "/about", "/apps/narvyn", "/apps/shice"]`），否则客户端去请求不存在的
    `_payload.json` → 空白页。用 `tools/patch_build_meta.py`。
-7. 🔴 **禁 `git add -A`。** 本仓已跟踪 226 个文件、含多个 ~18 MB 的 APK，一次误 add 会把临时文件
+7. 🔴 **禁 `git add -A`。** 本仓已跟踪 230 个文件、含多个 ~18 MB 的 APK，一次误 add 会把临时文件
    或大文件带进提交。**按名 `git add`**。
 8. 🔴 **Pages 单文件上限 25 MiB。** 仓内 `downloads/narvyn-v1.6.1.apk` 是 31,023,129 B（约 29.6 MiB），
    **超限**。重新部署前必须先确认这个文件会不会被拒（超限会让整次部署回滚到旧版）。

@@ -4,9 +4,14 @@
 > `findings.md`。卡里只写接手人**自己翻不出**的东西：意图、决策状态、现场快照、踩过的坑。
 > 工程事实带出处、链接 docs，不复述。
 
-**最后更新：** 2026-12-24 20:40 · by MCode（MiniMax Code）
-**项目阶段：** 两个 App 的最新 release 包已换进本站 `downloads/`，更新清单的 `apkSize`/`sha1`
-已按实际包刷新并 `--check` 通过；本轮**只做本地提交**，**未 push、未部署、未动 Cloudflare**。
+**最后更新：** 2026-12-24 20:39 · by MCode（MiniMax Code）
+**项目阶段：** 跨项目交接总纲已生成，本仓四份文档（README / AGENTS / CLAUDE / HANDOFF）已同步到磁盘现状
+并补上指向总纲的入口；两个 App 的最新 release 包仍在本站 `downloads/`，清单 `apkSize`/`sha1`
+与实际包一致且 `--check` 通过。本轮**只做本地提交**，**未 push、未部署、未动 Cloudflare**。
+
+> **跨项目交接总纲：** 本项目的跨项目交接总纲见 ruanjian 根目录的 `AI-交接说明.md` ——
+> Narvyn / 拾册 / 聚合站三个项目的版本、包、证书、托管链路与未完成事项都在那儿，**先读它**。
+> 站点侧的权威值以本文件与 `AGENTS.md` 为准；总纲是**入口与背景**，冲突时以本仓实测为准。
 
 ---
 
@@ -21,6 +26,58 @@
    **主源在前、备用源在后**；**公告与更新清单独立成源**；两个 App 都有可编辑的「更新源」设置项；
    **App 内置兜底公告已删除**（全源失败且无缓存时明确提示连不上，不再自带假公告）。
 3. **用户明确要求暂不 push、不部署、不动 Cloudflare。** 没有新指示前，本地提交即可。
+
+---
+
+## ★ 本轮新增（2026-12-24 · 文档同步轮：指向跨项目交接总纲 + 事实复核）
+
+### 1. 做了什么（文件级）
+
+| 文件 | 状态 | 内容 |
+| --- | --- | --- |
+| `README.md` | 改 | 速览表 + 「我该先读哪一份」+ 相关文档索引三处补**跨项目交接总纲 `AI-交接说明.md`** 入口；`downloads/` 目录树补三个包的 sha1；跟踪文件数 226 → **230**；领先 origin 8 → **9**；线上现状标注改 2026-12-24 复测 |
+| `AGENTS.md` | 改 | 开头加总纲入口；30 秒现状改为 2026-12-24 复测；领先 8 → **9**；提交数 10 → **11**；跟踪文件数 226 → **230**；60 秒接手路线加第 0 步「先读总纲」 |
+| `CLAUDE.md` | 改 | 加「跨项目交接总纲」段（与 `AGENTS.md` 同一入口） |
+| `HANDOFF.md` | 改 | 本顶卡（换成本轮）；快照里的提交数/领先数刷新 |
+
+**只改这四份 markdown**：`downloads/`、四个清单 JSON、`tools/` 脚本**一个字节都没动**。
+
+### 2. 事实复核（本轮实测结论）
+
+逐项对照磁盘与线上，**四份文档里的关键事实与仓库现状一致，无需改数字**：
+
+- 两个托管包（`Get-FileHash -Algorithm SHA1` + 字节数）：
+  `downloads/narvyn-v1.6.1.apk` = **31,023,129 B** / `3A39FD57D65F45044D387F3098A805254AB11EBE`；
+  `downloads/shice-v3.5.apk` = **18,653,756 B** / `00A8A74ACBA47E804406F67C38AFF28B0C36B859`。
+  两个清单里的 `sha1` / `apkSize` 与实际包**逐字一致**（`31023129` / `18653756`）。
+- 旧包 `downloads/narvyn-v1.5.1.apk` = **18,706,400 B** / `5454EDDF…`，仍在库中，**删否待定**（未动）。
+- `python tools/build_release_json.py --check` ⇒ **四个文件全部「一致」，exit 0**。
+- 线上（2026-12-24 `curl -sI` 复测）：`/narvyn/update.json`、`/shice/update.json`、两个 `announcements.json`、
+  `/downloads/narvyn-v1.6.1.apk` 全部 **200 + `text/html`**（SPA 回落 ⇒ 新包与新清单**仍未上线**）；
+  `/downloads/narvyn-v1.5.1.apk` = **18,706,400 B** 真实 APK；`/downloads/shice-v3.5.apk` = **10,517,676 B** 旧 **Debug 签名**包。
+- 本地未 push：`origin/main` 仍停在 `9d927bd`，本地**领先 9**（全部未 push）。
+- 页面下载入口是相对路径 `/downloads/*.apk`；`index.html` / `_payload.json` / `about/index.html` 里
+  **两个域名计数均为 0**（域名只出现在 `narvyn/` `shice/` 四个 JSON 层面）⇒ 换域名不用改页面。
+- 证书口径：`CN=Narvyn`（narvyn-release.jks）/ `CN=ShiCe`（shice-release.jks），**禁止 Android Debug** —— 四份文档口径一致。
+- 老站兜底实测：`narvyn.pages.dev/update.json` = **1.5.1 / vc 7**；`pageants.pages.dev/update.json` = **3.5 / vc 14**（旧 Debug 签名包）。
+
+### 3. 顺手改掉的旧数字
+
+| 位置 | 旧 | 新 | 依据 |
+| --- | --- | --- | --- |
+| `README.md` / `AGENTS.md` | 已跟踪 **226** 个文件 | **230** | `git ls-files` 实测 230（四份文档自建仓后涨了 4 个） |
+| `README.md` / `AGENTS.md` / `HANDOFF.md` | 领先 origin **8** 个提交 | **9** | `git rev-list --count origin/main..HEAD` |
+| `AGENTS.md` / `HANDOFF.md` | **10** 次提交 | **11** | 含本轮文档提交 |
+
+> 注：旧包的历史数字（31,034,213 B / `2DB3C81D…`、18,671,716 B / `970426FF…`）是**上一轮换包前的值**，
+> 保留在「本轮新增」卡里作为变更对照，不是当前值。
+
+### 4. 开放项（不变，仍待用户拍板）
+
+1. 🔴 **是否 push 这 9 个提交**（用户要求暂不 push ⇒ 本轮只本地提交）。
+2. 🔴 **`narvyn-v1.6.1.apk` 超 Pages 25 MiB 单文件上限**（31,023,129 B ≈ 29.6 MiB）。
+3. 🔴 **旧包 `downloads/narvyn-v1.5.1.apk` 删不删**（停机版，在线可下载）。
+4. ★ 老站 `narvyn.pages.dev` / `pageants.pages.dev` 何时下线（推上去之前不能下线）。
 
 ---
 
@@ -88,8 +145,8 @@
 | 项 | 值 |
 | --- | --- |
 | 仓库 | `C:\Users\111\Desktop\ruanjian\wangyi-site` |
-| 分支 / 提交 | `main`，10 次提交（HEAD = 本轮的文档提交） |
-| 远端 | `origin = https://github.com/wangyi20120327/wangyi-site.git`，**本地领先 8**（`origin/main` 仍停在 `9d927bd`，**全部未 push**） |
+| 分支 / 提交 | `main`，11 次提交（HEAD = 本轮的文档提交） |
+| 远端 | `origin = https://github.com/wangyi20120327/wangyi-site.git`，**本地领先 9**（`origin/main` 仍停在 `9d927bd`，**全部未 push**） |
 | 工作树 | 干净 |
 | 站点 | 4 个 SSR 静态页 + 4 份 payload；`downloads/` 3 个 APK；`narvyn/` `shice/` 各 2 个 JSON |
 | 线上 | 主源 `https://eir.loc.cc` / 备源 `https://wangyi-site.pages.dev`（Pages 默认域） |
@@ -98,7 +155,7 @@
 
 ### 4. 开放项（接手人先读，按优先级）
 
-1. 🔴 **【要用户拍板】是否 push 这 8 个提交。** 用户明确要求「暂不 push」，所以本轮**只本地提交**。
+1. 🔴 **【要用户拍板】是否 push 这 9 个提交。** 用户明确要求「暂不 push」，所以本轮**只本地提交**。
    推之前先解决第 2、3 条 —— 直接推很可能部署不上或线上内容自相矛盾。
 2. 🔴 **【要用户拍板】`downloads/narvyn-v1.6.1.apk` 超 Pages 单文件上限。**
    31,023,129 B ≈ 29.6 MiB > 25 MiB ⇒ **可能让整次部署回滚到旧版**（本轮换包后仍超限）。
@@ -146,12 +203,13 @@ App 侧当前的实际取数结果（2026-12-23 实测）：
 
 ## 进行中（接手注意）
 
-- [ ] 八个本地提交**待用户拍板后**才 push（用户要求暂不 push）。
+- [ ] 九个本地提交**待用户拍板后**才 push（用户要求暂不 push）。
 - [ ] `narvyn-v1.6.1.apk`（31,023,129 B）的 25 MiB 超限问题**待用户拍板**方案。
 
 ## 下一步该做什么
 
 1. 把开放项 2、3、4 拿给用户拍板（超限、旧包、老站下线）。
+   （本轮新增的文档同步提交也在这 9 个待 push 的提交里。）
 2. 拍板后按「README 的发版流程」改底稿 → `python tools/build_release_json.py` →
    `python tools/build_release_json.py --check`（**退出码 0 才算过**）→ 按名 `git add` → commit。
 3. 若决定推：**先确认 `downloads/` 里没有超限文件**，再推 `main`（推即上线），
