@@ -117,8 +117,8 @@ wangyi-site/
 │   └── announcements.json  ←   公告清单（JSON 裸数组）
 ├── downloads/              ← APK 分发
 │   ├── narvyn-v1.5.1.apk   ←   18,706,400 B（旧包，停机版，删否待定）
-│   ├── narvyn-v1.6.1.apk   ←   31,034,213 B（新包，自有证书，未上线）
-│   └── shice-v3.5.apk      ←   18,671,716 B（新包，自有证书，未上线）
+│   ├── narvyn-v1.6.1.apk   ←   31,023,129 B（新包，自有证书，未上线）
+│   └── shice-v3.5.apk      ←   18,653,756 B（新包，自有证书，未上线）
 ├── assets/
 │   ├── img/narvyn/         ←   公告图墙用图（shot-home / shot-downloads / shot-emulator .webp）
 │   └── svg/                ←   图标与箭头等
@@ -229,11 +229,11 @@ tools/release-source/shice-announcements.json  ──→  shice/announcements.js
 | `/shice/update.json` | 同上，回落 HTML | 3.5 / versionCode 14 |
 | `/shice/announcements.json` | 同上，回落 HTML | 2 条公告 |
 | `/downloads/narvyn-v1.5.1.apk` | **18,706,400 B，真实 APK**（旧包） | 同上 |
-| `/downloads/shice-v3.5.apk` | **10,517,676 B，真实 APK**（旧 **Android Debug** 签名包） | 18,671,716 B 自有证书包 |
-| `/downloads/narvyn-v1.6.1.apk` | **回落 HTML**（新包不在线） | 31,034,213 B 自有证书包 |
+| `/downloads/shice-v3.5.apk` | **10,517,676 B，真实 APK**（旧 **Android Debug** 签名包） | 18,653,756 B 自有证书包 |
+| `/downloads/narvyn-v1.6.1.apk` | **回落 HTML**（新包不在线） | 31,023,129 B 自有证书包 |
 
-⇒ **本地的新包与四个清单都没上线**（本地提交 `9973f47` / `837db7a` 未 push，
-本地 `main` 领先 `origin/main` **5 个提交**）。
+⇒ **本地的新包与四个清单都没上线**（本地 `main` 领先 `origin/main` **8 个提交**，
+`origin/main` 仍停在 `9d927bd`，**全部未 push**）。
 
 页面里的下载入口是**相对路径**（`/downloads/narvyn-v1.6.1.apk`、`/downloads/shice-v3.5.apk`），
 两个域名下都能下到 ⇒ 换域名不用改页面。**两个域名只出现在「App 端取清单 / 公告图直链」层面。**
@@ -260,7 +260,7 @@ App 侧多源回退最终落到老站：
 
 1. 🔴 **push = 上线。** Pages 无构建步骤、无预览环境隔离；推 main 就是换线上内容。
    要「先看再上」就得先本地起静态服务器验，别拿 push 当试错手段。
-2. 🔴 **Pages 单文件上限 25 MiB。** 仓内 `downloads/narvyn-v1.6.1.apk` 是 **31,034,213 B（约 29.6 MiB）**，
+2. 🔴 **Pages 单文件上限 25 MiB。** 仓内 `downloads/narvyn-v1.6.1.apk` 是 **31,023,129 B（约 29.6 MiB）**，
    **超过上限**。重新部署前必须先确认这个文件会不会被拒（超限会让整次部署回滚到旧版）。
    参照：Narvyn 仓 `HANDOFF.md` 坑区、拾册仓 `AGENTS.md` 红线 9 都写了这条。
    旧包 `narvyn-v1.5.1.apk` 18,706,400 B 在限内，拾册两个包都在限内。

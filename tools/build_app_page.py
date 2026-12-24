@@ -112,7 +112,7 @@ PAGES = {
             image=("narvyn-cover", 1920, 1080, "Narvyn 应用界面"),
             # 用户明确要求两个软件都要有下载入口（两个官网要合并到这一个站）
             # APK = Narvyn/narvyn/build/app/outputs/apk/release/app-release.apk
-            #       （双架构 arm64-v8a + x86_64，31,034,213 B，sha1 2DB3C81D… 与 narvyn/update.json 一致）
+            #       （双架构 arm64-v8a + x86_64，31,023,129 B，sha1 3A39FD57… 与 narvyn/update.json 一致）
             link=dict(title="下载 v1.6.1", to="/downloads/narvyn-v1.6.1.apk", external=True),
         ),
         slices=[

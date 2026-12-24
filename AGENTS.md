@@ -17,9 +17,9 @@
 | 页面 | 首页 `index.html`、Narvyn `apps/narvyn/index.html`、拾册 `apps/shice/index.html`、关于我 `about/index.html`（4 个 SSR 静态页 + 4 份 `_payload.json`） |
 | 产物层 | Nuxt 导出的静态站（`_nuxt/`、`_i18n/`、`hdr/`、`assets/svg/`、favicon 系）。**动画 chunk 不再改**；内容层由 `tools/` 下的 Python 脚本改写 |
 | 取数清单 | `narvyn/update.json`、`narvyn/announcements.json`、`shice/update.json`、`shice/announcements.json` —— **不是手写的**，由 `tools/build_release_json.py` 从 `tools/release-source/` 的四份底稿生成，`--check` 可校验一致 |
-| 托管包 | `downloads/narvyn-v1.5.1.apk` 18,706,400 B（旧包，停机版，删否待定）、`downloads/narvyn-v1.6.1.apk` 31,034,213 B（自有证书）、`downloads/shice-v3.5.apk` 18,671,716 B（自有证书） |
-| **线上现状** | **本地的新包与四个清单都没上线**：本地 `main` 领先 `origin/main` **5 个提交**（`fd054d0` `372d4df` `6d9ca89` `9973f47` `837db7a`）。实测线上 `/narvyn/update.json` 等四个 JSON 路径**返回 200 + 首页 HTML**（SPA 回落，不是 JSON）；`/downloads/narvyn-v1.6.1.apk` 同样回落 HTML；线上真实 APK 只有旧的 `narvyn-v1.5.1.apk`（18,706,400 B）与旧的 **Debug 签名** `shice-v3.5.apk`（10,517,676 B） |
-| 分支 | **只有 `main` 一个分支**，7 次提交，`origin = https://github.com/wangyi20120327/wangyi-site.git` |
+| 托管包 | `downloads/narvyn-v1.5.1.apk` 18,706,400 B（旧包，停机版，删否待定）、`downloads/narvyn-v1.6.1.apk` 31,023,129 B（自有证书，sha1 `3A39FD57…EBE`）、`downloads/shice-v3.5.apk` 18,653,756 B（自有证书，sha1 `00A8A74A…B859`） |
+| **线上现状** | **本地的新包与四个清单都没上线**：本地 `main` 领先 `origin/main` **8 个提交**（`origin/main` 仍停在 `9d927bd`，**全部未 push**）。实测线上 `/narvyn/update.json` 等四个 JSON 路径**返回 200 + 首页 HTML**（SPA 回落，不是 JSON）；`/downloads/narvyn-v1.6.1.apk` 同样回落 HTML；线上真实 APK 只有旧的 `narvyn-v1.5.1.apk`（18,706,400 B）与旧的 **Debug 签名** `shice-v3.5.apk`（10,517,676 B） |
+| 分支 | **只有 `main` 一个分支**，10 次提交，`origin = https://github.com/wangyi20120327/wangyi-site.git` |
 | 页面脚本依赖 | `tools/buildlib.py:14-15` 硬编码 `SRC = …\ruanjian\akaru-mirror\site`（**仓外**）与 `DST = …\ruanjian\wangyi-site`；`prepare_assets.py` 还依赖仓外的 `Narvyn/`、`Pageant/`、`ShiCe/` |
 | 过程文件 | `findings.md`（已核事实，路径基于镜像站，部分结论已被后续 patch 覆盖）、`progress.md`（停在 2026-12-08）、`task_plan.md`（步骤 3/4/5/6 仍写「待办」但实际早已完成）—— **别当现状读** |
 
@@ -64,7 +64,7 @@
    `_payload.json` → 空白页。用 `tools/patch_build_meta.py`。
 7. 🔴 **禁 `git add -A`。** 本仓已跟踪 226 个文件、含多个 ~18 MB 的 APK，一次误 add 会把临时文件
    或大文件带进提交。**按名 `git add`**。
-8. 🔴 **Pages 单文件上限 25 MiB。** 仓内 `downloads/narvyn-v1.6.1.apk` 是 31,034,213 B（约 29.6 MiB），
+8. 🔴 **Pages 单文件上限 25 MiB。** 仓内 `downloads/narvyn-v1.6.1.apk` 是 31,023,129 B（约 29.6 MiB），
    **超限**。重新部署前必须先确认这个文件会不会被拒（超限会让整次部署回滚到旧版）。
 9. 🔴 **`/assets/*` 在 Pages 上是 immutable（缓存一年）。** 换图**必须换文件名**；
    同名覆盖不会立刻生效。
