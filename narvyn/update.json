@@ -5,8 +5,8 @@
   "forceUpdate": true,
   "url": "https://eir.loc.cc/downloads/narvyn-v1.6.1.apk",
   "urlBackup": "https://wangyi-site.pages.dev/downloads/narvyn-v1.6.1.apk",
-  "apkSize": 31034213,
-  "sha1": "2DB3C81D236E00120E7A796A6578D02EF397A077",
+  "apkSize": 31023129,
+  "sha1": "3A39FD57D65F45044D387F3098A805254AB11EBE",
   "notes": [
     "修复主站网络不可达时启动门无限转圈：预热 8 秒未完成也会进入主界面，设置/本地库照常可用",
     "主站连接失败时给出可读提示（不再只显示 HTTP -1）：提示切换移动数据或代理后重试",

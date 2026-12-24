@@ -86,7 +86,8 @@
   外层结构是 {"items": [...]}。
 - 拾册更新清单：update/UpdateManifestParser.kt 读
   versionCode / versionName / apkUrl / updateLog / force（另认 apkSize / publishedAt）。
-  ★ 清单里的 sha1 是本脚本按实际 APK 算出来、给人和工具核对的；App 不读（opt* 会忽略）。
+  ★ 清单里的 sha1 是本脚本按实际 APK 算出来、给人和工具核对的（**大写十六进制**）；
+  App 不读（opt* 会忽略）。
 - 拾册公告：update/Announcement.kt 的 AnnouncementParser 读 JSON 数组，
   每条 id / kind / title / summary / body / date（另认 expiresAt）。
 
@@ -313,9 +314,10 @@ def build_shice_update(src):
     # 底稿是发版前的老值，换包后必然对不上；这里算出来的才是权威。
     # （App 端 UpdateManifestParser 全用 opt* 容错，多出来的 sha1 键会被静默忽略，
     #  apkSize 它本来就读。）
-    m["sha1"] = sha1
+    # sha1 统一用**大写**十六进制：与 Narvyn 清单同格式，方便人和工具逐字核对。
+    m["sha1"] = sha1.upper()
     m["apkSize"] = size
-    print("  [写入] 拾册清单 sha1=" + sha1 + "  apkSize=" + str(size))
+    print("  [写入] 拾册清单 sha1=" + m["sha1"] + "  apkSize=" + str(size))
     return m
 
 
